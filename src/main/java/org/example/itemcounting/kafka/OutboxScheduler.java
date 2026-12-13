@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.itemcounting.entity.OutboxEvent;
 import org.example.itemcounting.repository.OutboxEventRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "replenishment.kafka.enabled", havingValue = "true", matchIfMissing = true)
 public class OutboxScheduler {
 
     private final OutboxEventRepository outboxEventRepository;

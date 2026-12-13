@@ -22,13 +22,11 @@ public class StoreRequestService {
     private final WaitingInvoiceService waitingInvoiceService;
     private final InvoiceRepository invoiceRepository;
 
+    // создание расходной накладной
     @Transactional
     public StoreOrder createStoreOrder(StoreOrderCreateDTO order, Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Пользователь не найден"));
-
-        Warehouse warehouse = warehouseRepository.findById(order.getWarehouseId())
-                .orElseThrow(() -> new IllegalArgumentException("Склад магазина не найден"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("Пользователь не найден"));
+        Warehouse warehouse = warehouseRepository.findById(order.getWarehouseId()).orElseThrow(() -> new IllegalArgumentException("Склад магазина не найден"));
 
         StoreOrder storeOrder = new StoreOrder();
         storeOrder.setWarehouse(warehouse);
@@ -97,10 +95,7 @@ public class StoreRequestService {
     }
 
     private Product getProductById(StoreOrderCreateDTO.RequestItemRequest itemReq){
-        return productRepository.findById(itemReq.getProductId())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Товар не найден: " + itemReq.getProductId())
-                );
+        return productRepository.findById(itemReq.getProductId()).orElseThrow(() -> new IllegalArgumentException("Товар не найден: " + itemReq.getProductId()));
     }
 
 }

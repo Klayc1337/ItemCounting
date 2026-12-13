@@ -1,6 +1,7 @@
 package org.example.itemcounting.kafka;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.example.itemcounting.business.service.StockService;
 import org.example.itemcounting.event.ReplenishmentReply;
 import org.example.itemcounting.enums.RequestStatus;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
+@ConditionalOnProperty(name = "replenishment.kafka.enabled", havingValue = "true", matchIfMissing = true)
 @RequiredArgsConstructor
 public class ReplenishmentReplyListener {
     private final ObjectMapper objectMapper;

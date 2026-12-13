@@ -193,6 +193,10 @@
         ]]></sql>
         <rollback><sql>DROP TABLE replenishment_request_item; DROP TABLE store_request_item; DROP TABLE invoice_item;</sql></rollback>
     </changeSet>
+    <changeSet id="006-invoice-type-transfer" author="daniil" runInTransaction="false">
+        <sql>ALTER TYPE invoice_type ADD VALUE IF NOT EXISTS 'TRANSFER';</sql>
+        <rollback/>
+    </changeSet>
 </databaseChangeLog>
 
 
