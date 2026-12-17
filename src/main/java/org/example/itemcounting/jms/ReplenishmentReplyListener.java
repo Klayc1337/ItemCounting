@@ -1,4 +1,4 @@
-package org.example.itemcounting.kafka;
+package org.example.itemcounting.jms;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -6,13 +6,13 @@ import org.example.itemcounting.business.service.StockService;
 import org.example.itemcounting.event.ReplenishmentReply;
 import org.example.itemcounting.enums.RequestStatus;
 import org.example.itemcounting.repository.ReplenishmentRequestRepository;
-import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
-@ConditionalOnProperty(name = "replenishment.kafka.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "replenishment.jms.enabled", havingValue = "true", matchIfMissing = true)
 @RequiredArgsConstructor
 public class ReplenishmentReplyListener {
     private final ObjectMapper objectMapper;
@@ -20,14 +20,13 @@ public class ReplenishmentReplyListener {
     private final StockService stockService;
 
     @Transactional
-    @KafkaListener(topics = "${replenishment.reply-topic}", groupId = "itemcounting-replenishment")
+    @JmsListener(destination = "${replenishment.reply-queue}")
     public void receive(String json) {
         ReplenishmentReply reply = objectMapper.readValue(json, ReplenishmentReply.class);
         validate(reply);
         var request = requests.findLockedById(reply.requestId()).orElseThrow();
 
-        if (!request.getWarehouse().getId().equals(reply.warehouseId())
-                || !request.getCentralWarehouse().getId().equals(reply.centralWarehouseId())) {
+        if (!request.getWarehouse().getId().equals(reply.warehouseId()) || !request.getCentralWarehouse().getId().equals(reply.centralWarehouseId())) {
             throw new IllegalArgumentException("Reply warehouses не совпадает с реквестом");
         }
 

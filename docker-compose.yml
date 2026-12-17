@@ -9,32 +9,20 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/itemCounting
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SPRING_ARTEMIS_BROKER_URL: tcp://artemis:61616
     depends_on:
       - db
-      - kafka
+      - artemis
 
-  kafka:
-    image: confluentinc/cp-kafka:latest
+  artemis:
+    image: apache/activemq-artemis:latest-alpine
     ports:
-      - "8083:8083"
+      - "127.0.0.1:61616:61616"
     environment:
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_NODE_ID: 1
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:29093
-      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:8083,CONTROLLER://0.0.0.0:29093
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:8083
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
-      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_LOG_RETENTION_MS: 604800000
-      KAFKA_LOG_SEGMENT_BYTES: 1073741824
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      ARTEMIS_USER: artemis
+      ARTEMIS_PASSWORD: artemis
     volumes:
-      - kafka_data:/var/lib/kafka/data
+      - artemis_data:/var/lib/artemis-instance
     restart: unless-stopped
 
   db:
@@ -51,5 +39,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  kafka_data:
+  artemis_data:
   pg_data:
